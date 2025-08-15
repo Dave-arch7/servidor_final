@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:  # ✅ Corregido "services" (no "service")
+  backend:
+    build: ./backend  # ✅ Usa "./" para rutas relativas
+    ports: 
+      - "8000:8080"
+    depends_on:
+      - db
+    environment:  # 🔥 Añade esto para CORS
+      SPRING_APPLICATION_JSON: '{"server": {"cors": {"allowed-origins": "http://front:3000, https://signoaventuraweb.web.app"}}}'
+    
+    networks:
+      - red-docker
+  
+  db:  # ✅ Nombre consistente (usaste "db" en depends_on)
+    image: mariadb:11.8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bd_signo_aventura
+    ports:
+      - "3307:3306"
+    networks:
+      - red-docker
+    healthcheck:
+      test: ["CMD", "mariadb", "-h", "localhost", "-uroot", "-proot", "-e", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  front: 
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    links:
+      - backend
+    networks:
+      - red-docker
+
+networks:
+  red-docker:  # Definición explícita de la red
+    driver: bridge
+    
+    
+
